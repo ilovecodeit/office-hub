@@ -46,9 +46,9 @@ export default function DashboardView({
   // Today is defined as '2026-05-26'
   const todayDate = '2026-05-26';
 
-  // Find active/ongoing bookings (today with status in_use, or future today schedule)
+  // Find active/ongoing bookings (all non-terminal reservation statuses: in_use, confirmed, pending)
   const activeBookings = reservations.filter(
-    (res) => res.date === todayDate && (res.status === 'in_use' || res.status === 'confirmed')
+    (res) => res.status === 'in_use' || res.status === 'confirmed' || res.status === 'pending'
   );
 
   // Helper to map Lucide resource icons
@@ -126,7 +126,7 @@ export default function DashboardView({
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {activeBookings.map((res, index) => {
+            {activeBookings.slice(0, 4).map((res, index) => {
               const resource = resources.find((r) => r.id === res.resourceId);
               if (!resource) return null;
 
@@ -154,6 +154,10 @@ export default function DashboardView({
                         <span className="inline-flex items-center px-2.5 py-1.5 rounded-full text-[10px] font-bold shrink-0 bg-blue-600 text-white">
                           이용 중
                         </span>
+                      ) : res.status === 'pending' ? (
+                        <span className="inline-flex items-center px-2.5 py-1.5 rounded-full text-[10px] font-bold shrink-0 bg-yellow-100 text-yellow-800 border border-yellow-200">
+                          승인 대기
+                        </span>
                       ) : resource.type === 'room' ? (
                         <span className="inline-flex items-center px-2.5 py-1.5 rounded-full text-[10px] font-bold shrink-0 bg-blue-100 text-blue-800 border border-blue-200">
                           곧 시작
@@ -165,7 +169,7 @@ export default function DashboardView({
                       )}
                     </div>
                     <p className="text-xs text-gray-500 font-medium mb-2.5">
-                      대여기간: 오늘 {res.startTime} ~ {res.endTime}
+                      대여기간: {formatKoreanDate(res.date)} {res.startTime} ~ {res.endTime}
                     </p>
                     <div className="flex items-center gap-4 text-[11px] text-gray-500">
                       <span className="flex items-center gap-1 shrink-0 font-mono">
